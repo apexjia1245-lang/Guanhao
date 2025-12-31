@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>曾冠豪 // 年度报告 2025</title>
+    <style>
+        /* --- 工业核心设定 --- */
+        :root {
+            --bg-dark: #121212;
+            --bg-concrete: #2a2a2a;
+            --c-yellow: #FFD000; /* 警示黄 */
+            --c-red: #FF2A00;    /* 鲜血红 */
+            --c-white: #E0E0E0;
+            --font-mono: "Courier New", Courier, monospace;
+            --font-heavy: Impact, "Arial Black", sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--c-white);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- 警示条纹背景 --- */
+        .hazard-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                #1a1a1a,
+                #1a1a1a 10px,
+                #151515 10px,
+                #151515 20px
+            );
+            z-index: -1;
+        }
+
+        /* --- 滚动容器 --- */
+        .container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        section {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 2px solid #000;
+        }
+
+        /* --- 工业组件样式 --- */
+        
+        /* 顶部机密标识 */
+        .top-secret {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #666;
+            border: 1px solid #666;
+            padding: 2px 5px;
+        }
+
+        /* 巨大的数字 */
+        .bio-num {
+            font-family: var(--font-heavy);
+            font-size: 20vh;
+            color: var(--c-yellow);
+            line-height: 0.8;
+            text-shadow: 5px 5px 0px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 标题 */
+        .header-box {
+            background: var(--c-yellow);
+            color: black;
+            font-weight: 900;
+            padding: 5px 15px;
+            text-transform: uppercase;
+            transform: skewX(-10deg);
+            margin-bottom: 20px;
+            display: inline-block;
+            box-shadow: 0 0 10px var(--c-yellow);
+        }
+
+        /* 文本框 */
+        .terminal-text {
+            font-family: var(--font-mono);
+            background: rgba(0,0,0,0.6);
+            border-left: 4px solid var(--c-yellow);
+            padding: 15px;
+            margin-top: 30px;
+            width: 90%;
+            font-size: 14px;
+            line-height: 1.6;
+            backdrop-filter: blur(2px);
+        }
+
+        /* --- 动画系统 --- */
+        
+        /* 1. 扫描进场 */
+        .anim-scan {
+            opacity: 0;
+            transform: translateY(20px);
+            clip-path: inset(0 0 100% 0);
+            transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .active .anim-scan {
+            opacity: 1;
+            transform: translateY(0);
+            clip-path: inset(0 0 0 0);
+        }
+
+        /* 2. 警告闪烁 */
+        .blink-warning {
+            animation: blink-red 1s infinite;
+        }
+        @keyframes blink-red {
+            0%, 100% { color: var(--c-white); opacity: 1; }
+            50% { color: var(--c-red); opacity: 0.5; }
+        }
+
+        /* --- 页面定制 --- */
+
+        /* 封面 */
+        #s1 { background: radial-gradient(circle, #333 0%, #000 100%); }
+        .name-tag {
+            font-size: 12vw;
+            font-weight: 900;
+            color: white;
+            letter-spacing: 10px;
+            border-top: 2px solid var(--c-yellow);
+            border-bottom: 2px solid var(--c-yellow);
+            padding: 20px 0;
+            margin: 20px 0;
+        }
+
+        /* 失败页 */
+        #s3 .bio-num { color: var(--c-red); text-decoration: line-through; }
+        
+        /* 震动页 11.17 */
+        #s6 { background: #000; }
+        .red-overlay {
+            position: absolute; inset: 0; background: var(--c-red); opacity: 0; pointer-events: none;
+        }
+        .active .red-overlay { animation: flash 2s infinite; }
+        @keyframes flash { 0%, 100% { opacity: 0; } 10% { opacity: 0.2; } }
+
+        /* 结局页 */
+        #s8 { background: var(--bg-concrete); }
+        .btn-doom {
+            margin-top: 50px;
+            background: transparent;
+            border: 2px solid black;
+            font-weight: 900;
+            font-size: 20px;
+            padding: 20px 50px;
+            cursor: pointer;
+            box-shadow: 5px 5px 0 black;
+            transition: transform 0.1s;
+        }
+        .btn-doom:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 black; }
+
+        /* --- 终极压迫层 --- */
+        #oppression-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: black;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+        
+        #oppression-layer.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .doom-word {
+            font-size: 3rem; /* 默认大字 */
+            font-weight: 900;
+            color: var(--c-white);
+            opacity: 0;
+            transform: scale(0.8);
+            margin: 10px 0;
+            text-align: center;
+            width: 100%;
+            /* 关键：不消失，而是慢慢堆叠 */
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .doom-word.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* 让最后一个词巨大化 */
+        .doom-word.final {
+            font-size: 6rem; 
+            color: var(--c-red);
+            text-shadow: 0 0 20px var(--c-red);
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="hazard-bg"></div>
+
+<!-- 压迫结局层 -->
+<div id="oppression-layer">
+    <div class="doom-word" id="w1">还是</div>
+    <div class="doom-word" id="w2">做不到</div>
+    <div class="doom-word final" id="w3">吗？</div>
+</div>
+
+<div class="container">
+
+    <!-- 1. 封面 -->
+    <section id="s1">
+        <div class="top-secret">SCP-2025-ZG</div>
+        <div class="anim-scan">
+            <div style="font-family: var(--font-mono); color: #888;">SUBJECT IDENTIFIED</div>
+        </div>
+        <div class="name-tag anim-scan" style="transition-delay: 0.2s;">
+            曾冠豪
+        </div>
+        <div class="anim-scan" style="transition-delay: 0.4s; text-align: center;">
+            <h1 style="font-size: 30px;">2025 年度<br>打胶监测报告</h1>
+            <p style="margin-top: 20px; color: var(--c-yellow);">⚠ 生物样本采集完毕</p>
+        </div>
+    </section>
+
+    <!-- 2. 总量 -->
+    <section>
+        <div class="top-secret">DATA: VOLUME</div>
+        <div class="header-box anim-scan">Frequency</div>
+        <div class="bio-num anim-scan" style="transition-delay: 0.1s;">365</div>
+        
+        <div class="terminal-text anim-scan" style="transition-delay: 0.2s;">
+            > 累计执行: 365次<br>
+            > 液体排出: <span style="color:var(--c-yellow)">2131 ml</span><br>
+            > 备注: 相当于两瓶大瓶可乐。<br>
+            > 系统评级: <span class="blink-warning">S级高产</span>
+        </div>
+    </section>
+
+    <!-- 3. 失败记录 -->
+    <section id="s3">
+        <div class="top-secret">STATUS: FAILED</div>
+        <div class="header-box anim-scan" style="background: var(--c-red); color: white;">Willpower</div>
+        
+        <div class="anim-scan" style="margin-top: 20px; font-size: 24px; font-style: italic; color: #888;">
+            "这次打完就戒"
+        </div>
+        <div class="bio-num anim-scan" style="transition-delay: 0.2s; font-size: 15vh;">51</div>
+        
+        <div class="terminal-text anim-scan" style="transition-delay: 0.3s; border-color: var(--c-red);">
+            > 谎言计数: 51次<br>
+            > 坚持时长: 至1月<br>
+            > 心理侧写: 毫无抵抗力。
+        </div>
+    </section>
+
+    <!-- 4. 环保 -->
+    <section>
+        <div class="top-secret">ENV IMPACT</div>
+        <div class="header-box anim-scan" style="background: #4CAF50; color: white;">Bio-Waste</div>
+        
+        <div style="font-size: 80px; margin: 20px 0;" class="anim-scan">🌲</div>
+        <div style="font-size: 40px; font-weight: bold;" class="anim-scan">-1 TREE</div>
+
+        <div class="terminal-text anim-scan" style="transition-delay: 0.2s; border-color: #4CAF50;">
+            > 消耗纸张: 1,584<br>
+            > 等效破坏: 一棵70cm灌木<br>
+            > 评语: 地球杀手 (Top 18%)
+        </div>
+    </section>
+
+    <!-- 5. 极限 -->
+    <section>
+        <div class="top-secret">LIMIT TEST</div>
+        <div class="anim-scan" style="width: 100%;">
+            <div style="background: #000; padding: 20px; border: 1px solid #333; margin-bottom: 10px;">
+                <div style="color: #666; font-size: 12px;">MAX DURATION</div>
+                <div style="font-size: 60px; font-weight: bold; color: var(--c-yellow);">58m 34s</div>
+            </div>
+            
+            <div style="background: #000; padding: 20px; border: 1px solid #333;">
+                <div style="color: #666; font-size: 12px;">PEAK VOLUME</div>
+                <div style="font-size: 60px; font-weight: bold; color: var(--c-white);">4.84 L</div>
+            </div>
+        </div>
+        <div class="terminal-text anim-scan">
+            > 平均时长: 30分钟<br>
+            > 生理机能: 异常强悍
+        </div>
+    </section>
+
+    <!-- 6. 震动 (11.17) -->
+    <section id="s6">
+        <div class="red-overlay"></div>
+        <div class="top-secret" style="color: red; border-color: red;">INCIDENT REPORT</div>
+        
+        <h1 class="anim-scan" style="font-size: 80px; color: var(--c-red); letter-spacing: -5px;">11.17</h1>
+        
+        <div style="border: 4px solid var(--c-red); padding: 10px 30px; font-weight: bold; font-size: 24px; color: var(--c-red); transform: rotate(-5deg); margin: 20px 0;" class="anim-scan">
+            BED SHAKING
+        </div>
+
+        <div class="terminal-text anim-scan" style="border-color: var(--c-red); background: rgba(50,0,0,0.5);">
+            > 地点: 宿舍<br>
+            > 事件: 剧烈共振<br>
+            > 后果: <span style="text-decoration: underline; color: white;">被舍友发现</span><br>
+            > 状态: 社会性死亡
+        </div>
+    </section>
+
+    <!-- 7. 深夜 -->
+    <section>
+        <div class="top-secret">LOGS</div>
+        <div class="anim-scan" style="text-align: left; width: 100%;">
+            <div style="font-family: var(--font-mono); color: var(--c-yellow); margin-bottom: 40px;">
+                Analyzing database...<br>
+                [====================] 100%<br>
+                Files: 4,568<br>
+                Hours: 226
+            </div>
+            
+            <div style="border-left: 10px solid var(--c-white); padding-left: 20px;">
+                <h2 style="font-size: 50px;">04:35 AM</h2>
+                <p style="color: #888;">07月21日</p>
+            </div>
+        </div>
+        <div class="terminal-text anim-scan">
+            > 疑问:<br>
+            这么晚还在冲，是有什么心事吗？
+        </div>
+    </section>
+
+    <!-- 8. 结局 -->
+    <section id="s8">
+        <div class="top-secret">FINAL VERDICT</div>
+        
+        <div class="anim-scan">
+            <p style="text-align: center; letter-spacing: 5px; color: #666; margin-bottom: 10px;">KEYWORD</p>
+            <h1 style="font-size: 18vw; text-transform: uppercase; color: #000; -webkit-text-stroke: 2px black; text-align: center; line-height: 1;">
+                纵欲
+            </h1>
+            <h1 style="font-size: 18vw; text-transform: uppercase; color: black; opacity: 0.1; margin-top: -10vw; filter: blur(3px); text-align: center;">
+                纵欲
+            </h1>
+        </div>
+
+        <button class="btn-doom anim-scan" onclick="triggerDoom()">
+            接受命运
+        </button>
+    </section>
+
+</div>
+
+<script>
+    // --- 监听动画 ---
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+                if(entry.target.id === 's6' && navigator.vibrate) {
+                    navigator.vibrate([100, 50, 100, 50, 200]);
+                }
+            } else {
+                entry.target.classList.remove('active');
+            }
+        });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('section').forEach(s => observer.observe(s));
+
+    // --- 终极压迫逻辑 ---
+    function triggerDoom() {
+        const layer = document.getElementById('oppression-layer');
+        const w1 = document.getElementById('w1');
+        const w2 = document.getElementById('w2');
+        const w3 = document.getElementById('w3');
+
+        // 1. 激活黑色背景 (渐入)
+        layer.classList.add('active');
+        if(navigator.vibrate) navigator.vibrate(50);
+
+        // 2. 节奏性显示文字 (清晰，沉重，不消失)
+        
+        // 第一词：还是
+        setTimeout(() => {
+            w1.classList.add('visible');
+            if(navigator.vibrate) navigator.vibrate(100);
+        }, 800);
+
+        // 第二词：做不到
+        setTimeout(() => {
+            w2.classList.add('visible');
+            if(navigator.vibrate) navigator.vibrate(100);
+        }, 1800);
+
+        // 第三词：吗？ (巨大红字)
+        setTimeout(() => {
+            w3.classList.add('visible');
+            // 长震动
+            if(navigator.vibrate) navigator.vibrate(1000);
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>
+
